@@ -54,7 +54,7 @@
       "dod": "Unit tests cover correct single-word/full-sentence, wrong with starter category (single + precedence), wrong other fallback, re-locked at submit, stale exerciseId, last-exercise advance, and assert no variant-list leak.",
       "files_hint": ["src/lib/game/coach.ts"],
       "file": "docs/features/grammar-tutor/tasks/t5-grade-coach-answer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

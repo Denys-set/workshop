@@ -9,8 +9,8 @@ files_hint: ["src/lib/game/coach.ts"]
 owner: "Denys Kubrakov"
 estimate: "L"
 context_budget: "L"   # justified: this task is the single owner of all 6 grading-path ACs (AC-02/03/04/04b/05/06) because splitting it would fragment the one server-authoritative grading decision ADR-0002 requires stay atomic — AC-04's precedence and AC-04b's verb-target rule cannot be reviewed correctly in isolation from the unlock re-check and correct/wrong branch they sit inside.
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — coach.ts: gradeCoachAnswer(tense, exerciseId, answer, user) — re-check unlock, grade, classify, reveal
