@@ -7,6 +7,7 @@ import { levelFromXp, xpForLevel, xpProgressPct } from "@/lib/game/progression";
 
 const NAV = [
   { href: "/map", label: "Map" },
+  { href: "/coach", label: "Coach" },
   { href: "/review", label: "Review" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/profile", label: "Profile" },

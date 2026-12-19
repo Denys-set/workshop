@@ -131,7 +131,7 @@
       "dod": "\"Coach\" link renders in AppHeader and navigates to /coach.",
       "files_hint": ["src/components/app-header.tsx"],
       "file": "docs/features/grammar-tutor/tasks/t12-nav-entry.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

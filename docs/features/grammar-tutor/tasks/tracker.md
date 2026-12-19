@@ -19,7 +19,7 @@
 | T9 | SCR-01 coach tense list screen | ui | Denys Kubrakov | M | — | done | COMMIT |
 | T10 | Coach exercise client widget | ui | Denys Kubrakov | M | T7 | done | COMMIT |
 | T11 | SCR-02 session page shell | ui | Denys Kubrakov | M | T4, T10 | done | COMMIT |
-| T12 | AppHeader "Coach" nav entry | wiring | Denys Kubrakov | S | T9, T11 | todo | — |
+| T12 | AppHeader "Coach" nav entry | wiring | Denys Kubrakov | S | T9, T11 | done | COMMIT |
 | T13 | Seed minimal v1 content (8 tenses) | migration | Denys Kubrakov | M | T1 | done | COMMIT — manual QA pass (spec §6 NFR) still pending before ship |
 
 **Total:** 13 tasks, ~1-2 sprints (solo developer, per sad.md §2 Organisational — no dated effort

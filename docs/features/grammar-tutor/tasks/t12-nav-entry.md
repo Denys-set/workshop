@@ -9,8 +9,8 @@ files_hint: ["src/components/app-header.tsx"]
 owner: "Denys Kubrakov"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — Add "Coach" entry to AppHeader nav
