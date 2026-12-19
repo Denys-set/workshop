@@ -9,8 +9,8 @@ files_hint: ["src/lib/game/coach-content-dataset.ts", "src/db/seed.ts"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT — manual QA pass (spec §6 NFR) still pending before ship"
 ---
 
 # T13 — Seed minimal v1 coach content across all 8 tenses (`coach-content-dataset.ts` + `seed.ts`)

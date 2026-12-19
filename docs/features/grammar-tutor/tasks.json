@@ -142,7 +142,7 @@
       "dod": "Seed is idempotent on re-run; manual QA pass confirms 0 false negatives across every seeded accepted variant.",
       "files_hint": ["src/lib/game/coach-content-dataset.ts", "src/db/seed.ts"],
       "file": "docs/features/grammar-tutor/tasks/t13-content-seed.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

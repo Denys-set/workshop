@@ -7,6 +7,7 @@ import {
   materializeIrregular,
   REGULARS,
 } from "../lib/game/verb-dataset";
+import { COACH_CONTENT, seedCoachContent } from "../lib/game/coach-content-dataset";
 
 function seed() {
   const existingVerbs = db.select({ c: sql<number>`count(*)` }).from(verbs).get();
@@ -52,6 +53,17 @@ function seed() {
     console.log(`✓ Seeded ${LEVELS.length} levels`);
   } else {
     console.log(`• Levels already seeded (${existingLevels?.c}), skipping`);
+  }
+
+  // Minimal v1 coach content across all 8 tenses (T13) — guarded the same count(*) === 0 way
+  // as verbs/gameLevels above: inserts coach_exercises rows then, per inserted exercise's id,
+  // its coach_accepted_variants / coach_wrong_variants rows.
+  const coachResult = seedCoachContent(db);
+  if (coachResult.inserted > 0) {
+    const tenseCount = new Set(COACH_CONTENT.map((e) => e.tense)).size;
+    console.log(`✓ Seeded ${coachResult.inserted} coach exercises across ${tenseCount} tenses`);
+  } else {
+    console.log(`• Coach content already seeded, skipping`);
   }
 }
 
