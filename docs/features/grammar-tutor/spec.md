@@ -1,0 +1,171 @@
+---
+status: Draft
+owner: "Denys Kubrakov"
+reviewers: ["Tech Lead", "Security Lead"]
+updated_at: "2026-12-19"
+feature_size: "M"
+---
+
+# Spec — grammar-tutor
+
+> **Glossary:** [CONTEXT](../../../CONTEXT.md)
+> **Reference module / docs / channels used:** `docs/idea-brief.md`, `docs/architecture-map.md`, `src/lib/game/grammar.ts`, `src/lib/game/question.ts`, `src/lib/game/answer.ts`, `src/db/schema.ts`, `src/app/api/review/session/route.ts` (read during interview + specify prep). Competitive research: Duolingo / Babbel / Busuu mistake-feedback comparison (sdd:researcher, 2026-12-19).
+
+## 1. Context
+
+Verbi-game currently teaches Italian verb conjugation through single-word drills: a short rule
+briefing before each level, then practice questions graded as one conjugated form against one
+expected string, with a mistake-review deck that lets a Player replay what they got wrong. None of
+this explains *why* an answer was wrong, and none of it tests a full sentence. Players (the
+existing, already-progressing user base — see glossary) have asked for grammar help that goes
+deeper than the per-level intro and the raw error replay.
+
+This matters now because of direct Player feedback asking for more than conjugation drills, and
+because this feature is the workshop's spec-driven-development practice case.
+
+The committed approach is a new "grammar coach" flow, separate from the existing per-level intro
+screen, that reuses `grammar.ts` as the single source of truth for rule explanations and adds
+authored exercises (including full sentences) plus mistake-category feedback on top of it — all
+static content, no generated text. A competitive scan (Duolingo, Babbel, Busuu) found that none of
+the major language-learning products deliver immediate, per-exercise, deterministic mistake-category
+feedback tied to a specific rule today: Duolingo's deeper explanation layer depends on live AI
+generation and sometimes mislabels grammar mistakes as typos; Babbel's rule explainer and exercise
+feedback are disconnected flows; Busuu's "Mistake Repair" is the closest analog but surfaces as a
+delayed, lesson-level aggregate rather than immediate per-exercise feedback. The static,
+scoped-category approach targets exactly that gap without taking on an LLM dependency.
+
+Decision override: none — no critic findings have required a revert or amendment yet.
+
+## 2. Goals
+
+- Players can get an explanation of a specific Italian grammar rule/tense on demand, outside the
+  per-level flow, without it contradicting the existing per-level grammar intro.
+- Players practicing in the new flow receive a specific, named reason their answer was wrong (one
+  of a defined starter set of mistake categories), not just the correct answer restated.
+- Players can practice full-sentence exercises in addition to single conjugated forms, without the
+  grading rejecting a legitimately correct sentence variant.
+
+## 3. Non-goals
+
+- Dynamic/LLM-generated explanations or exercises are out of scope — content is static and authored
+  so the feature stays offline-friendly and predictable (owner decision, idea-brief.md §5).
+- Free-form/open-ended AI chat is out of scope — the coach only presents authored rule content,
+  exercises and category feedback, not an open conversation.
+- Voice input or pronunciation grading is out of scope — exercises are typed/selected answers, same
+  input model as the rest of the game.
+- An exhaustive taxonomy covering every conceivable mistake type is out of scope for this feature —
+  v1 ships a narrow starter set of mistake categories (wrong ending / wrong stem-irregular / wrong
+  auxiliary-agreement / typo) because no mistake-classification data exists in the system today
+  (grading is currently pure string equality), and committing to "all possible mistakes" up front
+  would make the authoring/classification work unbounded.
+- Fuzzy / edit-distance grading for full-sentence answers is out of scope — answers are graded
+  against an author-curated list of accepted exact variants (idea-brief.md §5), not approximate
+  matching, to avoid introducing a new grading path that would weaken the game's existing
+  server-authoritative exact-match model.
+
+## 4. User stories
+
+### US-01: Review a rule anytime
+
+**As a** Player
+**I want** to review a grammar rule/tense I've already unlocked
+**So that** I can revisit it without replaying a level
+
+### US-02: Practice a single-word exercise
+
+**As a** Player
+**I want** to answer a single-word conjugation exercise in the coach
+**So that** I can test my understanding of the rule
+
+### US-03: Practice a full-sentence exercise
+
+**As a** Player
+**I want** to answer a full-sentence exercise in the coach
+**So that** I can practice the rule in context, not just an isolated form
+
+### US-04: Understand a specific mistake
+
+**As a** Player
+**I want** to see which category of mistake I made when I'm wrong
+**So that** I know what specifically to fix, not just the right answer
+
+### US-05: Coach respects unlock progression
+
+**As a** Player
+**I want** the coach to only show rules/tenses I've already unlocked in the level map
+**So that** I don't see spoilers for content I haven't reached
+
+## 5. Acceptance criteria
+
+### AC-01 (US-01) — happy path
+
+**Given** a Player has unlocked a tense in the level map
+**When** they open the grammar coach for that tense
+**Then** the system shows the rule explanation sourced from the same content as the per-level intro
+
+### AC-02 (US-02) — happy path
+
+**Given** a Player is in the grammar coach for a tense
+**When** they submit a correct single-word conjugation answer
+**Then** the system confirms it is correct and advances to the next exercise
+
+### AC-03 (US-03) — happy path
+
+**Given** a Player is doing a full-sentence exercise in the coach
+**When** they submit an answer matching one of the authored accepted variants for that sentence
+**Then** the system confirms it is correct
+
+### AC-04 (US-04) — error
+
+**Given** a Player submits a wrong answer in the coach
+**When** the system checks it
+**Then** the system marks it wrong and names which starter mistake category applies, in plain language
+
+### AC-05 (US-04) — domain invariant
+
+**Given** a Player's wrong answer does not cleanly map to any starter mistake category
+**When** the system explains the mistake
+**Then** it still gives a category-based explanation rather than a bare "incorrect" — every wrong answer in the coach always gets a classified explanation
+
+### AC-06 (US-05) — authorization
+
+**Given** a Player has not unlocked a tense in the level map
+**When** they attempt to open the grammar coach for that tense
+**Then** the system blocks access and tells the Player which level unlocks it
+
+### AC-07 (US-01) — cross-context
+
+**Given** the per-level grammar intro content for a tense is corrected
+**When** a Player later opens the coach for that same tense
+**Then** it reflects the same corrected content — the coach and the per-level intro never drift apart
+
+## 6. Non-functional requirements
+
+| Aspect | Target | Measurement |
+|---|---|---|
+| Latency p95 opening the coach screen | ≤ 200ms | client perf timing |
+| Latency p95 grading an exercise answer | ≤ 100ms | client perf timing |
+| Availability | no new backend dependency — matches existing app availability | N/A, static content |
+| Accuracy (full-sentence false-negative rate) | 0 known false negatives across authored accepted-variant sets at launch | manual QA pass over every authored sentence exercise before ship |
+
+## 6.1 Security / privacy
+
+- **Data classification:** internal — practice content and mistake stats tied to an existing Player account, not public and not regulated.
+- **Personal data touched:** none new — the feature reuses existing Player progress/account data; no new PII fields.
+- **AuthZ/AuthN impact:** reuses the existing level-unlock check already enforced by the level map; no new permission model is introduced.
+- **Abuse cases:**
+  - cross-tenant unlock bypass: denied by the same per-Player unlock check used elsewhere — no cross-account leak possible since unlock state is already scoped per account.
+  - data-leak: no new sensitive fields are introduced, so no new leak surface.
+  - spam/abuse of exercise submission: no new rate limit is introduced by this feature; this matches the existing risk profile of exercise submission elsewhere in the app, which also has none today.
+- **Security review:** N/A — no new PII and no new authorization boundary.
+
+## 7. Metrics / KPIs
+
+- **Coach adoption** — baseline: 0, target: ≥20% of active Players open the grammar coach at least once within 30 days of launch.
+- **Classified-explanation coverage** — baseline: 0, target: ≥80% of wrong answers in the coach receive a specific (non-fallback) category explanation, measured within the first week of post-launch data.
+- **Full-sentence false-negative rate** — baseline: 0, target: <5% of full-sentence attempts flagged as wrongly-rejected via the support/feedback channel within the first month.
+
+## 8. Open questions
+
+- [ ] Exact v1 list and labels for mistake categories beyond the starter set (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo)? Default now: the four named categories. — owner: Denys Kubrakov, due: before `sdd:tasks`
+- [ ] Which grammar topics/tenses the coach covers at launch — all nine tenses the game already teaches, or a subset? Default now: all unlocked tenses are eligible per AC-01/AC-06, authoring effort decides the launch subset. — owner: Denys Kubrakov, due: before `sdd:tasks`
