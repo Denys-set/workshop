@@ -1,0 +1,307 @@
+# Derived — do not hand-edit without re-running /sdd:api grammar-tutor --reconcile.
+#   fields + constraints  ← data-model.md (coach_exercises / coach_accepted_variants / coach_wrong_variants)
+#   error responses       ← sad.md §6 sequence alt-branches (Flow 1 "Open the coach", Flow 2 "Submit an answer")
+#   endpoint list + shape ← spec.md §4 user stories / §5 acceptance criteria
+# Auth is the repo's real mechanism — an httpOnly JWT session cookie (src/lib/auth/session.ts),
+# not a Bearer token; see api-sync-report.md for why this deviates from the skill's default.
+openapi: 3.1.0
+
+info:
+  title: Grammar coach API
+  version: 0.1.0
+  description: |
+    Lets a logged-in Player review an already-unlocked Italian grammar rule/tense and practice
+    authored single-word and full-sentence exercises with server-authoritative, mistake-category
+    feedback — all from the same `grammar.ts` content the per-level intro already uses, no
+    dynamic/LLM-generated text (spec.md §1).
+
+servers:
+  - url: http://localhost:3000
+    description: Local dev (Next.js)
+
+# Global default — every operation requires the session cookie unless it overrides with security: [].
+security:
+  - SessionCookie: []
+
+paths:
+  /api/coach/{tense}:
+    get:
+      summary: Open the grammar coach for a tense — rule explanation + next exercise prompt
+      operationId: getCoachContent
+      tags: [coach]
+      parameters:
+        - $ref: "#/components/parameters/TensePathParam"
+      responses:
+        "200":
+          description: OK — rule explanation, and the next exercise prompt if one is authored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoachContent" }
+              example:
+                tense: presente
+                grammar:
+                  title: "Presente · regular -are"
+                  intro: "Drop -are from the infinitive and add the present-tense endings."
+                  rules: ["io -o · tu -i · lui/lei -a", "noi -iamo · voi -ate · loro -ano"]
+                  examples: [{ it: "io parlo", en: "I speak" }]
+                practiceAvailable: true
+                nextExercise:
+                  exerciseId: 101
+                  type: single_word
+                  person: "1s"
+                  prompt: "io ___ (parlare)"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          description: tense not unlocked (sad.md §6 Flow 1 "tense not unlocked" branch, AC-06)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: "coach.tense_locked"
+                message: "This tense isn't unlocked yet."
+                details: { unlocksAtLevelId: 7 }
+        "404":
+          description: unknown tense (not one of the game's fixed tense keys)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: "coach.tense_not_found"
+                message: "Unknown tense."
+
+  /api/coach/{tense}/answer:
+    post:
+      summary: Grade a submitted exercise answer — verdict + mistake category, never the answer key
+      operationId: submitCoachAnswer
+      tags: [coach]
+      parameters:
+        - $ref: "#/components/parameters/TensePathParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CoachAnswerSubmit" }
+            example:
+              exerciseId: 101
+              answer: "parlo"
+      responses:
+        "200":
+          description: OK — graded (correct, wrong-with-category, or wrong-with-"other" fallback;
+            sad.md §6 Flow 2's three grading alt-branches all return this one schema)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoachAnswerResult" }
+              examples:
+                correct:
+                  value:
+                    correct: true
+                    category: null
+                    revealedAnswer: null
+                    nextExercise:
+                      exerciseId: 102
+                      type: full_sentence
+                      person: "3s"
+                      prompt: "Lei ___ italiano ogni giorno. (parlare)"
+                wrong_starter_category:
+                  value:
+                    correct: false
+                    category: wrong_auxiliary_agreement
+                    revealedAnswer: "ha parlato"
+                    nextExercise: null
+                wrong_other_fallback:
+                  value:
+                    correct: false
+                    category: other
+                    revealedAnswer: "parlo"
+                    nextExercise:
+                      exerciseId: 102
+                      type: full_sentence
+                      person: "3s"
+                      prompt: "Lei ___ italiano ogni giorno. (parlare)"
+        "400":
+          description: malformed request body (empty/missing answer) — Zod safeParse, matching
+            the repo's existing route convention; not a sad.md §6 branch, added for REST completeness
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: "coach.invalid_request"
+                message: "answer must be a non-empty string"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          description: tense no longer unlocked at submit time (sad.md §6 Flow 2's added
+            "tense no longer unlocked" branch, AC-06 — enforced on every request, not only on open)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: "coach.tense_locked"
+                message: "This tense isn't unlocked yet."
+                details: { unlocksAtLevelId: 7 }
+        "404":
+          description: exerciseId doesn't exist, or doesn't belong to this tense — not a sad.md
+            §6 branch, added for REST completeness (a stale/tampered exerciseId from the client)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: "coach.exercise_not_found"
+                message: "Unknown exercise for this tense."
+
+components:
+  parameters:
+    TensePathParam:
+      in: path
+      name: tense
+      required: true
+      schema: { $ref: "#/components/schemas/Tense" }
+
+  securitySchemes:
+    # The repo's real auth mechanism (src/lib/auth/session.ts) — an httpOnly JWT cookie, not a
+    # Bearer token. See api-sync-report.md for why this replaces the skill's BearerAuth default.
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: verbi_session
+
+  responses:
+    Error:
+      description: Error — unified envelope
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            code: "coach.unauthorized"
+            message: "Log in to use the grammar coach."
+
+  schemas:
+    # Unified error envelope (skill convention). `code` is the neutral `module.error_name` form.
+    Error:
+      type: object
+      required: [code, message]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: "^[a-z_]+\\.[a-z_]+$"
+          example: "coach.tense_locked"
+        message: { type: string }
+        details:
+          type: object
+          description: optional structured context (e.g. unlocksAtLevelId)
+
+    # The game's fixed tense vocabulary (src/lib/conjugation/types.ts Tense) — not a data-model.md
+    # column; origin recorded as "existing module" in api-sync-report.md.
+    Tense:
+      type: string
+      enum:
+        - presente
+        - imperfetto
+        - passato_remoto
+        - futuro_semplice
+        - passato_prossimo
+        - condizionale_presente
+        - congiuntivo_presente
+        - congiuntivo_imperfetto
+
+    # Subject-person key (src/lib/conjugation/types.ts Person) — existing module, not a data-model
+    # column; traces to coach_exercises.person's value domain.
+    Person:
+      type: string
+      enum: ["1s", "2s", "3s", "1p", "2p", "3p"]
+
+    ExerciseType:
+      type: string
+      enum: [single_word, full_sentence]
+
+    # The four starter mistake categories (spec.md §8 default) + the "other" fallback (AC-05).
+    # Traces to coach_wrong_variants.category's value domain, plus the literal "other" fallback
+    # which is never stored as a row (data-model.md "Entities" note on coach_wrong_variants).
+    MistakeCategory:
+      type: string
+      enum:
+        - wrong_ending
+        - wrong_stem_irregular
+        - wrong_auxiliary_agreement
+        - typo
+        - other
+
+    # Rule explanation — existing src/lib/game/grammar.ts GrammarContent, reused as-is (spec AC-07
+    # single-source-of-truth requirement); not a data-model.md entity.
+    GrammarContent:
+      type: object
+      required: [title, intro, rules, examples]
+      additionalProperties: false
+      properties:
+        title: { type: string }
+        intro: { type: string }
+        rules:
+          type: array
+          items: { type: string }
+        examples:
+          type: array
+          items: { $ref: "#/components/schemas/GrammarExample" }
+
+    GrammarExample:
+      type: object
+      required: [it, en]
+      additionalProperties: false
+      properties:
+        it: { type: string }
+        en: { type: string }
+
+    # The next exercise prompt — coach_exercises columns only; never coach_accepted_variants /
+    # coach_wrong_variants (ADR-0002 answer-key confidentiality, AC-02).
+    CoachExercisePrompt:
+      type: object
+      required: [exerciseId, type, person, prompt]
+      additionalProperties: false
+      properties:
+        exerciseId: { type: integer, description: "coach_exercises.id" }
+        type: { $ref: "#/components/schemas/ExerciseType" }
+        person: { $ref: "#/components/schemas/Person" }
+        prompt: { type: string, description: "coach_exercises.prompt" }
+
+    CoachContent:
+      type: object
+      required: [tense, grammar, practiceAvailable, nextExercise]
+      additionalProperties: false
+      properties:
+        tense: { $ref: "#/components/schemas/Tense" }
+        grammar: { $ref: "#/components/schemas/GrammarContent" }
+        # AC-01 edge case: tense unlocked but no authored exercises yet → show the rule explanation
+        # with practice marked unavailable, rather than hiding the tense or erroring.
+        practiceAvailable: { type: boolean }
+        nextExercise:
+          oneOf:
+            - $ref: "#/components/schemas/CoachExercisePrompt"
+            - type: "null"
+
+    CoachAnswerSubmit:
+      type: object
+      required: [exerciseId, answer]
+      additionalProperties: false
+      properties:
+        exerciseId: { type: integer, description: "coach_exercises.id" }
+        answer: { type: string, minLength: 1, description: "the Player's typed answer" }
+
+    CoachAnswerResult:
+      type: object
+      required: [correct, category, revealedAnswer, nextExercise]
+      additionalProperties: false
+      properties:
+        correct: { type: boolean }
+        # null only when correct; one of the four starter categories or "other" when wrong (AC-04/AC-05).
+        category:
+          oneOf:
+            - $ref: "#/components/schemas/MistakeCategory"
+            - type: "null"
+        # The accepted answer (coach_accepted_variants.variant), revealed only when wrong (AC-04);
+        # null when correct. Never the full accepted/wrong-variant lists (ADR-0002).
+        revealedAnswer: { type: [string, "null"] }
+        nextExercise:
+          oneOf:
+            - $ref: "#/components/schemas/CoachExercisePrompt"
+            - type: "null"
