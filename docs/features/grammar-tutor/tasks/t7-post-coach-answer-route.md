@@ -9,8 +9,8 @@ files_hint: ["src/app/api/coach/[tense]/answer/route.ts"]
 owner: "Denys Kubrakov"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — POST /api/coach/[tense]/answer route handler
