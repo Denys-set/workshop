@@ -10,7 +10,7 @@
       "dod": "Migration applies and reverts cleanly against a local DB; schema.ts exports match data-model.md.",
       "files_hint": ["src/db/schema.ts", "drizzle/", "docs/features/grammar-tutor/migrations/"],
       "file": "docs/features/grammar-tutor/tasks/t1-schema-and-migrations.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

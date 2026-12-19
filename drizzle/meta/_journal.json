@@ -15,6 +15,13 @@
       "when": 1794763363880,
       "tag": "0001_outgoing_wong",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797684530476,
+      "tag": "0002_coach_tables",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  index,
   integer,
   real,
   sqliteTable,
@@ -124,6 +125,64 @@ export const achievements = sqliteTable(
   })
 );
 
+/** Coach-mode practice prompts, one row per (tense, order) exercise slot. */
+export const coachExercises = sqliteTable(
+  "coach_exercises",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tense: text("tense").notNull(),
+    verbId: integer("verb_id")
+      .notNull()
+      .references(() => verbs.id, { onDelete: "cascade" }),
+    person: text("person").notNull(),
+    type: text("type").notNull(), // "single_word" | "full_sentence"
+    prompt: text("prompt").notNull(),
+    order: integer("order").notNull(),
+  },
+  (t) => ({
+    tenseOrderIdx: uniqueIndex("coach_exercises_tense_order_idx").on(
+      t.tense,
+      t.order
+    ),
+    verbIdIdx: index("coach_exercises_verb_id_idx").on(t.verbId),
+  })
+);
+
+/** Correct answer variants accepted for a coach exercise. */
+export const coachAcceptedVariants = sqliteTable(
+  "coach_accepted_variants",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    exerciseId: integer("exercise_id")
+      .notNull()
+      .references(() => coachExercises.id, { onDelete: "cascade" }),
+    variant: text("variant").notNull(),
+  },
+  (t) => ({
+    exerciseIdIdx: index("coach_accepted_variants_exercise_id_idx").on(
+      t.exerciseId
+    ),
+  })
+);
+
+/** Common wrong-answer variants for a coach exercise, categorized for targeted feedback. */
+export const coachWrongVariants = sqliteTable(
+  "coach_wrong_variants",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    exerciseId: integer("exercise_id")
+      .notNull()
+      .references(() => coachExercises.id, { onDelete: "cascade" }),
+    variant: text("variant").notNull(),
+    category: text("category").notNull(), // 4 starter categories; "other" never stored
+  },
+  (t) => ({
+    exerciseIdIdx: index("coach_wrong_variants_exercise_id_idx").on(
+      t.exerciseId
+    ),
+  })
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   progress: many(userProgress),
   results: many(levelResults),
@@ -133,6 +192,7 @@ export const usersRelations = relations(users, ({ many }) => ({
 export const verbsRelations = relations(verbs, ({ many }) => ({
   conjugations: many(conjugations),
   progress: many(userProgress),
+  coachExercises: many(coachExercises),
 }));
 
 export const conjugationsRelations = relations(conjugations, ({ one }) => ({
@@ -142,6 +202,38 @@ export const conjugationsRelations = relations(conjugations, ({ one }) => ({
   }),
 }));
 
+export const coachExercisesRelations = relations(
+  coachExercises,
+  ({ one, many }) => ({
+    verb: one(verbs, {
+      fields: [coachExercises.verbId],
+      references: [verbs.id],
+    }),
+    acceptedVariants: many(coachAcceptedVariants),
+    wrongVariants: many(coachWrongVariants),
+  })
+);
+
+export const coachAcceptedVariantsRelations = relations(
+  coachAcceptedVariants,
+  ({ one }) => ({
+    exercise: one(coachExercises, {
+      fields: [coachAcceptedVariants.exerciseId],
+      references: [coachExercises.id],
+    }),
+  })
+);
+
+export const coachWrongVariantsRelations = relations(
+  coachWrongVariants,
+  ({ one }) => ({
+    exercise: one(coachExercises, {
+      fields: [coachWrongVariants.exerciseId],
+      references: [coachExercises.id],
+    }),
+  })
+);
+
 export type User = typeof users.$inferSelect;
 export type Verb = typeof verbs.$inferSelect;
 export type Conjugation = typeof conjugations.$inferSelect;
@@ -149,3 +241,6 @@ export type GameLevel = typeof gameLevels.$inferSelect;
 export type UserProgress = typeof userProgress.$inferSelect;
 export type LevelResult = typeof levelResults.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
+export type CoachExercise = typeof coachExercises.$inferSelect;
+export type CoachAcceptedVariant = typeof coachAcceptedVariants.$inferSelect;
+export type CoachWrongVariant = typeof coachWrongVariants.$inferSelect;

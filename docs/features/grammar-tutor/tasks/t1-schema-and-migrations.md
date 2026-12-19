@@ -9,8 +9,8 @@ files_hint: ["src/db/schema.ts", "drizzle/", "docs/features/grammar-tutor/migrat
 owner: "Denys Kubrakov"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Add coach_exercises / coach_accepted_variants / coach_wrong_variants to schema.ts + promote staged migrations
