@@ -21,3 +21,7 @@ verbi.db-*
 .DS_Store
 *.pem
 npm-debug.log*
+
+# sdd — per-developer pipeline settings/worktrees
+.claude/*.local.md
+.worktrees/
