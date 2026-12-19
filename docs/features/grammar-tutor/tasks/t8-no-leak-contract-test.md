@@ -9,8 +9,8 @@ files_hint: ["src/app/api/coach/[tense]/route.test.ts", "src/app/api/coach/[tens
 owner: "Denys Kubrakov"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Response-shape contract test: coach routes never serialize accepted/wrong-variant data

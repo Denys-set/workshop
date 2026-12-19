@@ -1,16 +1,24 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getCoachContent } from "@/lib/game/coach";
+import type { CoachDb } from "@/lib/game/coach-repo";
 
 /**
  * GET /api/coach/{tense} (T6) — wires T4's `getCoachContent` into the repo's route-handler
  * convention (`src/app/api/progress/route.ts`): auth gate first, then map the discriminated
  * result to the contract's HTTP status + unified error envelope (contracts/openapi.yaml
  * `components.schemas.Error`, operationId `getCoachContent`).
+ *
+ * `db` is an injectable optional third parameter so T8's no-leak contract test can exercise this
+ * handler against a real seeded in-memory db instead of a mocked `getCoachContent`. It's only
+ * forwarded to `getCoachContent` when explicitly supplied — left `undefined` in production and in
+ * every other test, this calls `getCoachContent` with exactly the same two arguments as before,
+ * so `getCoachContent`'s own default (the app's real connection) still applies unchanged.
  */
 export async function GET(
   req: Request,
-  { params }: { params: Promise<{ tense: string }> }
+  { params }: { params: Promise<{ tense: string }> },
+  db?: CoachDb
 ) {
   const user = await getCurrentUser();
   if (!user) {
@@ -21,7 +29,7 @@ export async function GET(
   }
 
   const { tense } = await params;
-  const content = getCoachContent(tense, user);
+  const content = db ? getCoachContent(tense, user, db) : getCoachContent(tense, user);
 
   if (content.kind === "locked") {
     return NextResponse.json(

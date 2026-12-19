@@ -2,16 +2,26 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { gradeCoachAnswer } from "@/lib/game/coach";
+import type { CoachDb } from "@/lib/game/coach-repo";
 
 const CoachAnswerSubmit = z.object({
   exerciseId: z.number(),
   answer: z.string().min(1),
 });
 
-/** Grade a single coach exercise answer (T5's `gradeCoachAnswer`) — AC-02..AC-06. */
+/**
+ * Grade a single coach exercise answer (T5's `gradeCoachAnswer`) — AC-02..AC-06.
+ *
+ * `db` is an injectable optional third parameter so T8's no-leak contract test can exercise this
+ * handler against a real seeded in-memory db instead of a mocked `gradeCoachAnswer`. It's only
+ * forwarded to `gradeCoachAnswer` when explicitly supplied — left `undefined` in production and in
+ * every other test, this calls `gradeCoachAnswer` with exactly the same four arguments as before,
+ * so `gradeCoachAnswer`'s own default (the app's real connection) still applies unchanged.
+ */
 export async function POST(
   req: Request,
-  { params }: { params: { tense: string } }
+  { params }: { params: { tense: string } },
+  db?: CoachDb
 ) {
   const user = await getCurrentUser();
   if (!user) {
@@ -30,7 +40,9 @@ export async function POST(
     );
   }
 
-  const result = gradeCoachAnswer(params.tense, parsed.data.exerciseId, parsed.data.answer, user);
+  const result = db
+    ? gradeCoachAnswer(params.tense, parsed.data.exerciseId, parsed.data.answer, user, db)
+    : gradeCoachAnswer(params.tense, parsed.data.exerciseId, parsed.data.answer, user);
 
   if (result.kind === "locked") {
     return NextResponse.json(
