@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | Schema + promote staged migrations | migration | Denys Kubrakov | S | — | done | COMMIT |
 | T2 | Mistake-category classification | domain | Denys Kubrakov | M | — | done | COMMIT |
-| T3 | `coach-repo.ts` Drizzle queries | infra | Denys Kubrakov | M | T1 | todo | — |
+| T3 | `coach-repo.ts` Drizzle queries | infra | Denys Kubrakov | M | T1 | done | COMMIT |
 | T4 | `getCoachContent` app composition | app | Denys Kubrakov | M | T3 | todo | — |
 | T5 | `gradeCoachAnswer` app composition | app | Denys Kubrakov | L | T2, T3 | todo | — |
 | T6 | `GET /api/coach/[tense]` route | ports | Denys Kubrakov | S | T4 | todo | — |

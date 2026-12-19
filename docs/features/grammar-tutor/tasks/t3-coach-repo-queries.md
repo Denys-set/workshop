@@ -9,7 +9,7 @@ files_hint: ["src/lib/game/coach-repo.ts"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "S"
-status: "todo"
+status: "done"
 step: ""
 ---
 

@@ -32,7 +32,7 @@
       "dod": "Unit tests cover each query's happy path and no-rows edge case against a seeded test DB.",
       "files_hint": ["src/lib/game/coach-repo.ts"],
       "file": "docs/features/grammar-tutor/tasks/t3-coach-repo-queries.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
