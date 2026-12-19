@@ -16,7 +16,7 @@
 | T6 | `GET /api/coach/[tense]` route | ports | Denys Kubrakov | S | T4 | todo | — |
 | T7 | `POST /api/coach/[tense]/answer` route | ports | Denys Kubrakov | S | T5 | todo | — |
 | T8 | No-leak response-shape contract test | tests | Denys Kubrakov | S | T6, T7 | todo | — |
-| T9 | SCR-01 coach tense list screen | ui | Denys Kubrakov | M | — | todo | — |
+| T9 | SCR-01 coach tense list screen | ui | Denys Kubrakov | M | — | done | COMMIT |
 | T10 | Coach exercise client widget | ui | Denys Kubrakov | M | T7 | todo | — |
 | T11 | SCR-02 session page shell | ui | Denys Kubrakov | M | T4, T10 | todo | — |
 | T12 | AppHeader "Coach" nav entry | wiring | Denys Kubrakov | S | T9, T11 | todo | — |

@@ -9,8 +9,8 @@ files_hint: ["src/app/(main)/coach/page.tsx"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — SCR-01 Coach tense list screen (`/coach`)

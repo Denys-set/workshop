@@ -98,7 +98,7 @@
       "dod": "All 8 tenses always render; unlocked rows are selectable, locked rows show name + unlock-level hint, never hidden.",
       "files_hint": ["src/app/(main)/coach/page.tsx"],
       "file": "docs/features/grammar-tutor/tasks/t9-coach-tense-list-screen.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
