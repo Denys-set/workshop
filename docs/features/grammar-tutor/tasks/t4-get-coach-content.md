@@ -9,8 +9,8 @@ files_hint: ["src/lib/game/coach.ts"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — coach.ts: getCoachContent(tense, user) — unlock check + rule explanation + next exercise prompt

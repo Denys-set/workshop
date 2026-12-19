@@ -43,7 +43,7 @@
       "dod": "Unit tests cover unlocked+exercises, unlocked+no-exercises (AC-01 edge), locked (AC-06), unknown tense (404), and assert no accepted/wrong-variant fields leak.",
       "files_hint": ["src/lib/game/coach.ts"],
       "file": "docs/features/grammar-tutor/tasks/t4-get-coach-content.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
