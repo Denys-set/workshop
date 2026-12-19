@@ -9,8 +9,8 @@ files_hint: ["src/lib/game/coach-classify.ts"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Pure mistake-category classification logic (precedence + verb-target-only rule)

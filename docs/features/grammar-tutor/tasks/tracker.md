@@ -9,7 +9,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | Schema + promote staged migrations | migration | Denys Kubrakov | S | — | done | COMMIT |
-| T2 | Mistake-category classification | domain | Denys Kubrakov | M | — | todo | — |
+| T2 | Mistake-category classification | domain | Denys Kubrakov | M | — | done | COMMIT |
 | T3 | `coach-repo.ts` Drizzle queries | infra | Denys Kubrakov | M | T1 | todo | — |
 | T4 | `getCoachContent` app composition | app | Denys Kubrakov | M | T3 | todo | — |
 | T5 | `gradeCoachAnswer` app composition | app | Denys Kubrakov | L | T2, T3 | todo | — |

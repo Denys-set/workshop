@@ -21,7 +21,7 @@
       "dod": "Unit tests cover precedence, no-match other fallback, verb-target vs non-verb mismatch, compound-tense auxiliary error.",
       "files_hint": ["src/lib/game/coach-classify.ts"],
       "file": "docs/features/grammar-tutor/tasks/t2-mistake-classification.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
