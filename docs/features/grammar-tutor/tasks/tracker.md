@@ -13,8 +13,8 @@
 | T3 | `coach-repo.ts` Drizzle queries | infra | Denys Kubrakov | M | T1 | done | COMMIT |
 | T4 | `getCoachContent` app composition | app | Denys Kubrakov | M | T3 | done | COMMIT |
 | T5 | `gradeCoachAnswer` app composition | app | Denys Kubrakov | L | T2, T3 | done | COMMIT |
-| T6 | `GET /api/coach/[tense]` route | ports | Denys Kubrakov | S | T4 | todo | — |
-| T7 | `POST /api/coach/[tense]/answer` route | ports | Denys Kubrakov | S | T5 | todo | — |
+| T6 | `GET /api/coach/[tense]` route | ports | Denys Kubrakov | S | T4 | done | COMMIT |
+| T7 | `POST /api/coach/[tense]/answer` route | ports | Denys Kubrakov | S | T5 | done | COMMIT |
 | T8 | No-leak response-shape contract test | tests | Denys Kubrakov | S | T6, T7 | todo | — |
 | T9 | SCR-01 coach tense list screen | ui | Denys Kubrakov | M | — | done | COMMIT |
 | T10 | Coach exercise client widget | ui | Denys Kubrakov | M | T7 | todo | — |

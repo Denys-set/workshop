@@ -65,7 +65,7 @@
       "dod": "Handler returns the spec'd outcome for AC-01 and AC-06 (200/403/404/401 mapped correctly).",
       "files_hint": ["src/app/api/coach/[tense]/route.ts"],
       "file": "docs/features/grammar-tutor/tasks/t6-get-coach-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
@@ -76,7 +76,7 @@
       "dod": "Handler returns the spec'd outcome for correct/wrong/other/locked/not-found/invalid-body cases.",
       "files_hint": ["src/app/api/coach/[tense]/answer/route.ts"],
       "file": "docs/features/grammar-tutor/tasks/t7-post-coach-answer-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
