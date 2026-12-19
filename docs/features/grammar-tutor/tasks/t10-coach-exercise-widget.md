@@ -9,8 +9,8 @@ files_hint: ["src/components/game/coach-client.tsx"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Coach exercise client widget (`coach-client.tsx`) — prompt, submit, verdict, advance

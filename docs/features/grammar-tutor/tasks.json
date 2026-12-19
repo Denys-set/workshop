@@ -87,7 +87,7 @@
       "dod": "Marker accepted/wrong-variant strings never appear in GET or POST responses across correct/wrong/other branches.",
       "files_hint": ["src/app/api/coach/[tense]/route.test.ts", "src/app/api/coach/[tense]/answer/route.test.ts"],
       "file": "docs/features/grammar-tutor/tasks/t8-no-leak-contract-test.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
@@ -109,7 +109,7 @@
       "dod": "Component tests cover correct render, wrong-with-category render, wrong-other render, disabled-while-empty, and advance to next prompt.",
       "files_hint": ["src/components/game/coach-client.tsx"],
       "file": "docs/features/grammar-tutor/tasks/t10-coach-exercise-widget.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
