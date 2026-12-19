@@ -186,5 +186,5 @@ tense, not only on opening the screen, consistent with AC-02's server-authoritat
 
 ## 8. Open questions
 
-- [ ] Exact v1 list and labels for mistake categories beyond the starter set (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo)? Default now: the four named categories. — owner: Denys Kubrakov, due: before `sdd:tasks`
-- [ ] Which grammar topics/tenses the coach covers at launch — all nine tenses the game already teaches, or a subset? Default now: all unlocked tenses are eligible per AC-01/AC-06, authoring effort decides the launch subset. — owner: Denys Kubrakov, due: before `sdd:tasks`
+- [x] Exact v1 list and labels for mistake categories beyond the starter set (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo)? **Resolved (2026-12-19):** the four named categories are final for v1 — `wrong_ending` / `wrong_stem_irregular` / `wrong_auxiliary_agreement` / `typo`, plus the `other` fallback (AC-05). — owner: Denys Kubrakov
+- [x] Which grammar topics/tenses the coach covers at launch — all nine tenses the game already teaches, or a subset? **Resolved (2026-12-19):** all 8 tenses in the game's fixed `Tense` enum (`presente`, `imperfetto`, `passato_remoto`, `futuro_semplice`, `passato_prossimo`, `condizionale_presente`, `congiuntivo_presente`, `congiuntivo_imperfetto`) are in scope for v1 content authoring — all unlocked tenses are eligible per AC-01/AC-06. — owner: Denys Kubrakov

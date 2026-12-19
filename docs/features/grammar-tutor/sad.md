@@ -331,8 +331,8 @@ Each top-3 goal from §1 expanded into a full scenario:
 
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
-| Open architectural decision: exact v1 mistake-category labels beyond the starter set | Open question | Resolve before `sdd:tasks`; default now is the four named categories (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo) per spec §8 | Denys Kubrakov |
-| Open architectural decision: which tenses/topics the coach covers at launch | Open question | Resolve before `sdd:tasks`; default now is all unlocked tenses are eligible per AC-01/AC-06, authoring effort decides the launch subset, per spec §8 | Denys Kubrakov |
+| Mistake-category labels beyond the starter set | Resolved | Locked in (2026-12-19): the four named categories (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo) + `other` fallback, per spec §8 | Denys Kubrakov |
+| Tenses/topics the coach covers at launch | Resolved | Locked in (2026-12-19): all 8 tenses in the game's fixed `Tense` enum, per spec §8 | Denys Kubrakov |
 | Full-sentence false-negative rate post-launch has no automated detection | Medium | Target <5% of attempts flagged via the existing support/feedback channel within month 1 (spec §7 KPI); authored variant sets can be amended post-launch | Denys Kubrakov |
 | No effort budget or deadline set for this feature | Low | Workshop spec-driven-development practice case, not a dated deliverable (§2 Organisational); track informally | Denys Kubrakov |
 | `userProgress`/grading previously had no mistake-category column (flagged in `docs/architecture-map.md` §Constraints) | Low | Resolved by ADR-0001's new `coachWrongVariants` table — no longer an open gap | Denys Kubrakov |

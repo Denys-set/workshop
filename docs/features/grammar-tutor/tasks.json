@@ -1,0 +1,148 @@
+{
+  "slug": "grammar-tutor",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add coach_exercises / coach_accepted_variants / coach_wrong_variants to schema.ts + promote staged migrations",
+      "layer": "migration",
+      "deps": [],
+      "acs": [],
+      "dod": "Migration applies and reverts cleanly against a local DB; schema.ts exports match data-model.md.",
+      "files_hint": ["src/db/schema.ts", "drizzle/", "docs/features/grammar-tutor/migrations/"],
+      "file": "docs/features/grammar-tutor/tasks/t1-schema-and-migrations.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Pure mistake-category classification logic (precedence + verb-target-only rule)",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-04", "AC-04b", "AC-05"],
+      "dod": "Unit tests cover precedence, no-match other fallback, verb-target vs non-verb mismatch, compound-tense auxiliary error.",
+      "files_hint": ["src/lib/game/coach-classify.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t2-mistake-classification.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Drizzle queries for coach content + grading (coach-repo.ts)",
+      "layer": "infra",
+      "deps": ["T1"],
+      "acs": [],
+      "dod": "Unit tests cover each query's happy path and no-rows edge case against a seeded test DB.",
+      "files_hint": ["src/lib/game/coach-repo.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t3-coach-repo-queries.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "coach.ts: getCoachContent(tense, user) — unlock check + rule explanation + next exercise prompt",
+      "layer": "app",
+      "deps": ["T3"],
+      "acs": ["AC-01", "AC-06", "AC-07"],
+      "dod": "Unit tests cover unlocked+exercises, unlocked+no-exercises (AC-01 edge), locked (AC-06), unknown tense (404), and assert no accepted/wrong-variant fields leak.",
+      "files_hint": ["src/lib/game/coach.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t4-get-coach-content.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "coach.ts: gradeCoachAnswer(tense, exerciseId, answer, user) — re-check unlock, grade, classify, reveal",
+      "layer": "app",
+      "deps": ["T2", "T3"],
+      "acs": ["AC-02", "AC-03", "AC-04", "AC-04b", "AC-05", "AC-06"],
+      "dod": "Unit tests cover correct single-word/full-sentence, wrong with starter category (single + precedence), wrong other fallback, re-locked at submit, stale exerciseId, last-exercise advance, and assert no variant-list leak.",
+      "files_hint": ["src/lib/game/coach.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t5-grade-coach-answer.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "GET /api/coach/[tense] route handler",
+      "layer": "ports",
+      "deps": ["T4"],
+      "acs": ["AC-01", "AC-06"],
+      "dod": "Handler returns the spec'd outcome for AC-01 and AC-06 (200/403/404/401 mapped correctly).",
+      "files_hint": ["src/app/api/coach/[tense]/route.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t6-get-coach-route.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "POST /api/coach/[tense]/answer route handler",
+      "layer": "ports",
+      "deps": ["T5"],
+      "acs": ["AC-02", "AC-03", "AC-04", "AC-05", "AC-06"],
+      "dod": "Handler returns the spec'd outcome for correct/wrong/other/locked/not-found/invalid-body cases.",
+      "files_hint": ["src/app/api/coach/[tense]/answer/route.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t7-post-coach-answer-route.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Response-shape contract test: coach routes never serialize accepted/wrong-variant data",
+      "layer": "tests",
+      "deps": ["T6", "T7"],
+      "acs": ["AC-02"],
+      "dod": "Marker accepted/wrong-variant strings never appear in GET or POST responses across correct/wrong/other branches.",
+      "files_hint": ["src/app/api/coach/[tense]/route.test.ts", "src/app/api/coach/[tense]/answer/route.test.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t8-no-leak-contract-test.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "SCR-01 Coach tense list screen (/coach)",
+      "layer": "ui",
+      "deps": [],
+      "acs": ["AC-06"],
+      "dod": "All 8 tenses always render; unlocked rows are selectable, locked rows show name + unlock-level hint, never hidden.",
+      "files_hint": ["src/app/(main)/coach/page.tsx"],
+      "file": "docs/features/grammar-tutor/tasks/t9-coach-tense-list-screen.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Coach exercise client widget (coach-client.tsx) — prompt, submit, verdict, advance",
+      "layer": "ui",
+      "deps": ["T7"],
+      "acs": ["AC-02", "AC-03", "AC-04", "AC-04b", "AC-05"],
+      "dod": "Component tests cover correct render, wrong-with-category render, wrong-other render, disabled-while-empty, and advance to next prompt.",
+      "files_hint": ["src/components/game/coach-client.tsx"],
+      "file": "docs/features/grammar-tutor/tasks/t10-coach-exercise-widget.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "SCR-02 Coach session page shell (/coach/[tense]) — rule explanation + locked/empty states",
+      "layer": "ui",
+      "deps": ["T4", "T10"],
+      "acs": ["AC-01", "AC-06", "AC-07"],
+      "dod": "Default, empty (no exercises), and locked states each render distinctly per screens.md SCR-02.",
+      "files_hint": ["src/app/(main)/coach/[tense]/page.tsx"],
+      "file": "docs/features/grammar-tutor/tasks/t11-coach-session-page-shell.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Add \"Coach\" entry to AppHeader nav",
+      "layer": "wiring",
+      "deps": ["T9", "T11"],
+      "acs": [],
+      "dod": "\"Coach\" link renders in AppHeader and navigates to /coach.",
+      "files_hint": ["src/components/app-header.tsx"],
+      "file": "docs/features/grammar-tutor/tasks/t12-nav-entry.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Seed minimal v1 coach content across all 8 tenses (coach-content-dataset.ts + seed.ts)",
+      "layer": "migration",
+      "deps": ["T1"],
+      "acs": ["AC-01"],
+      "dod": "Seed is idempotent on re-run; manual QA pass confirms 0 false negatives across every seeded accepted variant.",
+      "files_hint": ["src/lib/game/coach-content-dataset.ts", "src/db/seed.ts"],
+      "file": "docs/features/grammar-tutor/tasks/t13-content-seed.md",
+      "status": "todo"
+    }
+  ]
+}

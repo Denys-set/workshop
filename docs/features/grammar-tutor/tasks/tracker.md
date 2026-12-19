@@ -1,0 +1,26 @@
+# Tracker — grammar-tutor
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Schema + promote staged migrations | migration | Denys Kubrakov | S | — | todo | — |
+| T2 | Mistake-category classification | domain | Denys Kubrakov | M | — | todo | — |
+| T3 | `coach-repo.ts` Drizzle queries | infra | Denys Kubrakov | M | T1 | todo | — |
+| T4 | `getCoachContent` app composition | app | Denys Kubrakov | M | T3 | todo | — |
+| T5 | `gradeCoachAnswer` app composition | app | Denys Kubrakov | L | T2, T3 | todo | — |
+| T6 | `GET /api/coach/[tense]` route | ports | Denys Kubrakov | S | T4 | todo | — |
+| T7 | `POST /api/coach/[tense]/answer` route | ports | Denys Kubrakov | S | T5 | todo | — |
+| T8 | No-leak response-shape contract test | tests | Denys Kubrakov | S | T6, T7 | todo | — |
+| T9 | SCR-01 coach tense list screen | ui | Denys Kubrakov | M | — | todo | — |
+| T10 | Coach exercise client widget | ui | Denys Kubrakov | M | T7 | todo | — |
+| T11 | SCR-02 session page shell | ui | Denys Kubrakov | M | T4, T10 | todo | — |
+| T12 | AppHeader "Coach" nav entry | wiring | Denys Kubrakov | S | T9, T11 | todo | — |
+| T13 | Seed minimal v1 content (8 tenses) | migration | Denys Kubrakov | M | T1 | todo | — |
+
+**Total:** 13 tasks, ~1-2 sprints (solo developer, per sad.md §2 Organisational — no dated effort
+budget; this is a rough sizing, not a commitment).
