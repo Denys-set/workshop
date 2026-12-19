@@ -218,16 +218,27 @@ sequenceDiagram
     Player->>Webapp: submits an answer
     Webapp->>Gamelib: grade submitted answer
     Gamelib->>Sqlite: re-checks unlock state for the tense
-    Gamelib->>Sqlite: reads accepted + wrong-variant rows for the exercise
-    alt answer matches an accepted variant
-        Gamelib-->>Webapp: correct, next exercise
-    else answer matches a wrong-variant
-        Gamelib-->>Webapp: wrong, named mistake category (precedence applied), correct answer revealed
-    else answer matches no authored variant
-        Gamelib-->>Webapp: wrong, "other" fallback category, correct answer revealed
+    alt tense no longer unlocked
+        Gamelib-->>Webapp: access blocked, unlock-level hint
+        Webapp-->>Player: shows which level unlocks it
+    else tense unlocked
+        Gamelib->>Sqlite: reads accepted + wrong-variant rows for the exercise
+        alt answer matches an accepted variant
+            Gamelib-->>Webapp: correct, next exercise
+        else answer matches a wrong-variant
+            Gamelib-->>Webapp: wrong, named mistake category (precedence applied), correct answer revealed
+        else answer matches no authored variant
+            Gamelib-->>Webapp: wrong, "other" fallback category, correct answer revealed
+        end
+        Webapp-->>Player: shows verdict + category (never the accepted/wrong-variant lists)
     end
-    Webapp-->>Player: shows verdict + category (never the accepted/wrong-variant lists)
 ```
+
+**Coverage note.** AC-04b (verb-only mistake classification, compound-tense verb-as-one-target
+rule) is a classification-logic detail inside Flow 2's wrong-variant/other branches, not a
+separate runtime path — no dedicated diagram needed. AC-07 (coach and per-level intro rendering
+the same `grammar.ts` content) is non-runtime: both read paths import the same module; there is no
+cross-flow interaction to diagram.
 
 ## 7. Deployment view
 
