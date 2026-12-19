@@ -120,7 +120,7 @@
       "dod": "Default, empty (no exercises), and locked states each render distinctly per screens.md SCR-02.",
       "files_hint": ["src/app/(main)/coach/[tense]/page.tsx"],
       "file": "docs/features/grammar-tutor/tasks/t11-coach-session-page-shell.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

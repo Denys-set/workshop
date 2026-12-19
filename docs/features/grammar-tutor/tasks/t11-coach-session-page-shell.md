@@ -9,8 +9,8 @@ files_hint: ["src/app/(main)/coach/[tense]/page.tsx"]
 owner: "Denys Kubrakov"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — SCR-02 Coach session page shell (`/coach/[tense]`) — rule explanation + locked/empty states

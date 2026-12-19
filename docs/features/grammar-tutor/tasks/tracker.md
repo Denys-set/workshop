@@ -18,7 +18,7 @@
 | T8 | No-leak response-shape contract test | tests | Denys Kubrakov | S | T6, T7 | done | COMMIT |
 | T9 | SCR-01 coach tense list screen | ui | Denys Kubrakov | M | — | done | COMMIT |
 | T10 | Coach exercise client widget | ui | Denys Kubrakov | M | T7 | done | COMMIT |
-| T11 | SCR-02 session page shell | ui | Denys Kubrakov | M | T4, T10 | todo | — |
+| T11 | SCR-02 session page shell | ui | Denys Kubrakov | M | T4, T10 | done | COMMIT |
 | T12 | AppHeader "Coach" nav entry | wiring | Denys Kubrakov | S | T9, T11 | todo | — |
 | T13 | Seed minimal v1 content (8 tenses) | migration | Denys Kubrakov | M | T1 | done | COMMIT — manual QA pass (spec §6 NFR) still pending before ship |
 
