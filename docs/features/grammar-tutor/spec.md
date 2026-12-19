@@ -110,6 +110,8 @@ shows locked levels), but its rule explanation and exercises stay inaccessible u
 **Given** a Player has unlocked a tense in the level map
 **When** they open the grammar coach for that tense
 **Then** the system shows the rule explanation sourced from the same content as the per-level intro
+— if the tense is unlocked but has no authored exercises yet, the coach still shows the rule
+explanation, with practice marked as not yet available, rather than hiding the tense or erroring
 
 ### AC-02 (US-02) — happy path
 
@@ -127,13 +129,13 @@ shows locked levels), but its rule explanation and exercises stay inaccessible u
 
 **Given** a Player submits a wrong answer in the coach
 **When** the system checks it
-**Then** the system marks it wrong and names which starter mistake category applies, in plain language — when an answer could match more than one category, the system picks exactly one using this precedence: wrong auxiliary-agreement > wrong stem-irregular > wrong ending > typo, so a genuine grammar mistake is never mislabeled as a typo
+**Then** the system marks it wrong and names which starter mistake category applies, in plain language — when an answer could match more than one category, the system picks exactly one using this precedence: wrong auxiliary-agreement > wrong stem-irregular > wrong ending > typo, so a genuine grammar mistake is never mislabeled as a typo. Mistake categories are determined from author-tagged wrong-answer variants fixed at content-authoring time (the same authoring model as the accepted-variant lists for full-sentence exercises), not a runtime diff or edit-distance comparison — this is also how "typo" is detected without reintroducing the edit-distance grading §3 excludes. After marking an answer wrong and naming its category, the system reveals the correct answer and advances to the next exercise — the Player does not retry the same exercise.
 
 ### AC-04b (US-04) — edge case
 
 **Given** a Player submits a wrong answer to a full-sentence exercise
 **When** the system classifies the mistake
-**Then** it applies the starter mistake categories only to the sentence's conjugated verb form — if the mismatch is elsewhere in the sentence (not the conjugated verb), the answer is marked wrong with the "other" fallback category rather than a starter category
+**Then** it applies the starter mistake categories only to the sentence's conjugated verb form — if the mismatch is elsewhere in the sentence (not the conjugated verb), the answer is marked wrong with the "other" fallback category rather than a starter category. For a compound tense, "the sentence's conjugated verb form" means the auxiliary and past participle together as one target — an error in either (auxiliary choice or participle agreement/ending) is classified via AC-04's starter categories, not treated as a non-verb mismatch. When both the conjugated verb and another word in the sentence are wrong, AC-04's starter-category precedence still applies to the verb error — the system does not downgrade to "other" because of the additional non-verb mismatch.
 
 ### AC-05 (US-04) — domain invariant
 
@@ -145,7 +147,9 @@ shows locked levels), but its rule explanation and exercises stay inaccessible u
 
 **Given** a Player has not unlocked a tense in the level map
 **When** they attempt to open the grammar coach for that tense
-**Then** the system blocks access and tells the Player which level unlocks it
+**Then** the system blocks access and tells the Player which level unlocks it — the unlock check is
+enforced server-side on every request that fetches coach content or grades an exercise for that
+tense, not only on opening the screen, consistent with AC-02's server-authoritative grading
 
 ### AC-07 (US-01) — cross-context
 
@@ -158,7 +162,7 @@ shows locked levels), but its rule explanation and exercises stay inaccessible u
 | Aspect | Target | Measurement |
 |---|---|---|
 | Latency p95 opening the coach screen | ≤ 200ms | client perf timing |
-| Latency p95 grading an exercise answer (submit-to-confirmation, including the server round-trip since grading is server-authoritative) | ≤ 100ms | client perf timing |
+| Latency p95 grading an exercise answer (submit-to-confirmation, including the server round-trip since grading is server-authoritative) | ≤ 100ms | client perf timing, single-session interactive use — no concurrent-load target is set, matching §6.1's no-new-rate-limit |
 | Availability | no new backend dependency — matches existing app availability | N/A, static content |
 | Accuracy at launch (pre-ship QA gate) | 0 known false negatives across the authored accepted-variant sets that ship with v1 | manual QA pass over every authored sentence exercise before ship |
 
@@ -176,9 +180,9 @@ shows locked levels), but its rule explanation and exercises stay inaccessible u
 
 ## 7. Metrics / KPIs
 
-- **Coach adoption** — baseline: 0, target: ≥20% of active Players open the grammar coach at least once within 30 days of launch.
+- **Coach adoption** — baseline: 0, target: ≥20% of active Players (a Player who has logged in at least once in the trailing 30 days) open the grammar coach at least once within 30 days of launch.
 - **Classified-explanation coverage** — baseline: 0, target: ≥80% of wrong answers in the coach receive a specific (non-fallback) category explanation, measured within the first week of post-launch data.
-- **Full-sentence false-negative rate (post-launch)** — baseline: 0, target: <5% of full-sentence attempts across all players that are flagged as wrongly-rejected via the support/feedback channel within the first month of launch (this captures edge cases the authored variant sets at v1 didn't anticipate; it complements §6's pre-launch accuracy gate which covers only the authored scope).
+- **Full-sentence false-negative rate (post-launch)** — baseline: 0, target: <5% of full-sentence attempts across all players that are flagged as wrongly-rejected via the support/feedback channel within the first month of launch (this captures edge cases the authored variant sets at v1 didn't anticipate; it complements §6's pre-launch accuracy gate which covers only the authored scope). Measured via verbi-game's existing player-support/feedback channel — no new in-coach reporting affordance is built for v1.
 
 ## 8. Open questions
 
