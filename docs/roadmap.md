@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-19"
+updated_at: "2026-12-20"
 ---
 
 # Roadmap — Verbi
@@ -19,10 +19,10 @@ Players can open a grammar coach screen that explains any Italian tense/rule the
 
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
-| 1 | Grammar coach screen — new screen reusing `grammar.ts` as the sole rule-content source, navigable outside a level attempt | idea-brief.md §7 Recommendation | S | building → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
-| 2 | Mistake-category data model — add an error-type dimension (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo) to grading + progress | idea-brief.md §6 Risks | S | building → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
-| 3 | Full-sentence exercises + accepted-variant grading — authored sentence exercises slotted into the coach screen, graded against curated accepted variants | idea-brief.md §5 Out of scope | M | building → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
-| 4 | Per-category mistake feedback — classify a wrong exercise answer into a starter category and explain it | idea-brief.md §1 Raw idea | S | building → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
+| 1 | Grammar coach screen — new screen reusing `grammar.ts` as the sole rule-content source, navigable outside a level attempt | idea-brief.md §7 Recommendation | S | shipped → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
+| 2 | Mistake-category data model — add an error-type dimension (wrong ending / wrong stem-irregular / wrong auxiliary-agreement / typo) to grading + progress | idea-brief.md §6 Risks | S | shipped → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
+| 3 | Full-sentence exercises + accepted-variant grading — authored sentence exercises slotted into the coach screen, graded against curated accepted variants | idea-brief.md §5 Out of scope | M | shipped → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
+| 4 | Per-category mistake feedback — classify a wrong exercise answer into a starter category and explain it | idea-brief.md §1 Raw idea | S | shipped → [`docs/features/grammar-tutor/`](./features/grammar-tutor/spec.md) |
 
 ## Not yet specified
 
@@ -70,3 +70,4 @@ flowchart LR
 
 | Step | Shipped | Link |
 |---|---|---|
+| 1, 2, 3, 4 | 2026-12-20 | [Changelog](./features/grammar-tutor/changelog.md) |
