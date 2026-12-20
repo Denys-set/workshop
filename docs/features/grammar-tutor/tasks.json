@@ -267,6 +267,20 @@
       "file": "docs/features/grammar-tutor/tasks/t15-params-typing-consistency.md",
       "status": "done",
       "origin": "review-2026-12-19"
+    },
+    {
+      "id": "T16",
+      "title": "Guard verb-target span projection against a token-count-mismatched submitted answer",
+      "layer": "app",
+      "deps": [],
+      "acs": ["AC-04b"],
+      "dod": "gradeCoachAnswer falls back to whole-string comparison (span=null) whenever the submitted answer's token count differs from the accepted form's token count, instead of projecting a potentially-coincidental span match; a unit test pins the length-divergent case through gradeCoachAnswer.",
+      "files_hint": [
+        "src/lib/game/coach.ts"
+      ],
+      "file": "docs/features/grammar-tutor/tasks/t16-span-length-guard.md",
+      "status": "done",
+      "origin": "review-2026-12-20"
     }
   ]
 }

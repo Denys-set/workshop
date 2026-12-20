@@ -257,10 +257,17 @@ export function gradeCoachAnswer(
     }));
     classifyAnswer = normalizedAnswer;
   } else {
-    const span = verbTargetSpan(
+    const rawSpan = verbTargetSpan(
       acceptedForm,
       wrongVariantRows.map((v) => normalizeAnswer(v.variant))
     );
+    // T16/AC-04b: a submitted answer whose token count differs from the accepted form's is not
+    // the "both wrong, same length" case the span projection exists for — projecting it onto the
+    // span would index into a shorter/longer token array and risk a coincidental match. Fall back
+    // to the whole-string comparison, same as when `verbTargetSpan` itself yields no span.
+    const sameLength =
+      normalizedAnswer.split(" ").length === acceptedForm.split(" ").length;
+    const span = sameLength ? rawSpan : null;
     wrongVariants = wrongVariantRows.map((v) => ({
       variant: projectSpan(normalizeAnswer(v.variant), span),
       category: v.category as MistakeCategory,

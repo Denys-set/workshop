@@ -23,7 +23,9 @@
 | T13 | Seed minimal v1 content (8 tenses) | migration | Denys Kubrakov | M | T1 | done | COMMIT — manual QA pass (spec §6 NFR) still pending before ship |
 | T14 | Fix AC-04b "both wrong" classification (review follow-up) | app | Denys Kubrakov | S | — | done | COMMIT |
 | T15 | `params` typing consistency on POST answer route (review follow-up) | ports | Denys Kubrakov | XS | — | done | COMMIT |
+| T16 | Guard span projection against length-divergent answers (review follow-up) | app | Denys Kubrakov | XS | — | done | COMMIT |
 
-**Total:** 15 tasks, ~1-2 sprints (solo developer, per sad.md §2 Organisational — no dated effort
+**Total:** 16 tasks, ~1-2 sprints (solo developer, per sad.md §2 Organisational — no dated effort
 budget; this is a rough sizing, not a commitment). T14/T15 added 2026-12-19 from
-`_review/review-2026-12-19.md`'s "Fix now" findings.
+`_review/review-2026-12-19.md`'s "Fix now" findings. T16 added 2026-12-20 from
+`_review/review-2026-12-20.md`'s "Fix now" finding.

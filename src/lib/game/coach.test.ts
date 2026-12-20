@@ -470,6 +470,46 @@ describe("gradeCoachAnswer (T5)", () => {
     expect(result.category).toBe("wrong_auxiliary_agreement");
   });
 
+  it("falls back to the other category when the submitted answer's token count differs from the accepted form, even though it shares a word with the wrong-variant's verb-target token (AC-04b, T16)", () => {
+    const { sqlite, db } = freshDb();
+    openDbs.push(sqlite);
+    const { verb } = seedUnlockedPresente(db);
+    const exercise = seedExercise(db, verb.id, {
+      order: 1,
+      type: "full_sentence",
+      prompt: "Ieri ___ italiano. (parlare, passato prossimo)",
+    });
+    db.insert(coachAcceptedVariants)
+      .values({ exerciseId: exercise.id, variant: "ieri ho parlato italiano" })
+      .run();
+    db.insert(coachWrongVariants)
+      .values({
+        exerciseId: exercise.id,
+        variant: "ieri ha parlato italiano",
+        category: "wrong_auxiliary_agreement",
+      })
+      .run();
+
+    // The accepted form is 4 tokens ("ieri ho parlato italiano"); the verb-target span here is
+    // index 1 ("ho" vs "ha"). This submitted answer has an EXTRA word ("sempre"), making it 5
+    // tokens, but its own token at index 1 happens to be "ha" too — the same word the
+    // wrong-variant row diverges on. A length-divergent answer is not the AC-04b "both wrong,
+    // same length" case: it must still resolve to "other", not coincidentally match the
+    // wrong-variant's starter category via an unguarded span projection.
+    const result = gradeCoachAnswer(
+      "presente",
+      exercise.id,
+      "Ieri ha sempre parlato italiano",
+      baseUser(),
+      db,
+    );
+
+    expect(result.kind).toBe("ok");
+    if (result.kind !== "ok") throw new Error("expected ok");
+    expect(result.correct).toBe(false);
+    expect(result.category).toBe("other");
+  });
+
   it("blocks grading and returns the unlocking level's id when the tense is re-locked at submit time (AC-06)", () => {
     const { sqlite, db } = freshDb();
     openDbs.push(sqlite);
