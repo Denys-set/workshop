@@ -20,7 +20,7 @@ const CoachAnswerSubmit = z.object({
  */
 export async function POST(
   req: Request,
-  { params }: { params: { tense: string } },
+  { params }: { params: Promise<{ tense: string }> },
   db?: CoachDb
 ) {
   const user = await getCurrentUser();
@@ -40,9 +40,10 @@ export async function POST(
     );
   }
 
+  const { tense } = await params;
   const result = db
-    ? gradeCoachAnswer(params.tense, parsed.data.exerciseId, parsed.data.answer, user, db)
-    : gradeCoachAnswer(params.tense, parsed.data.exerciseId, parsed.data.answer, user);
+    ? gradeCoachAnswer(tense, parsed.data.exerciseId, parsed.data.answer, user, db)
+    : gradeCoachAnswer(tense, parsed.data.exerciseId, parsed.data.answer, user);
 
   if (result.kind === "locked") {
     return NextResponse.json(

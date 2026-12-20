@@ -41,7 +41,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     vi.mocked(getCurrentUser).mockResolvedValue(null);
 
     const res = await POST(makeRequest({ exerciseId: 1, answer: "parlo" }), {
-      params: { tense: "presente" },
+      params: Promise.resolve({ tense: "presente" }),
     });
 
     expect(res.status).toBe(401);
@@ -51,7 +51,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
 
     const res = await POST(makeRequest({ exerciseId: 1 }), {
-      params: { tense: "presente" },
+      params: Promise.resolve({ tense: "presente" }),
     });
 
     expect(res.status).toBe(400);
@@ -63,7 +63,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
 
     const res = await POST(makeRequest({ exerciseId: 1, answer: "" }), {
-      params: { tense: "presente" },
+      params: Promise.resolve({ tense: "presente" }),
     });
 
     expect(res.status).toBe(400);
@@ -76,7 +76,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     vi.mocked(gradeCoachAnswer).mockReturnValue({ kind: "locked", unlocksAtLevelId: 7 });
 
     const res = await POST(makeRequest({ exerciseId: 1, answer: "parlo" }), {
-      params: { tense: "presente" },
+      params: Promise.resolve({ tense: "presente" }),
     });
 
     expect(res.status).toBe(403);
@@ -90,7 +90,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     vi.mocked(gradeCoachAnswer).mockReturnValue({ kind: "not_found" });
 
     const res = await POST(makeRequest({ exerciseId: 999, answer: "parlo" }), {
-      params: { tense: "presente" },
+      params: Promise.resolve({ tense: "presente" }),
     });
 
     expect(res.status).toBe(404);
@@ -114,7 +114,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     });
 
     const res = await POST(makeRequest({ exerciseId: 101, answer: "parlo" }), {
-      params: { tense: "presente" },
+      params: Promise.resolve({ tense: "presente" }),
     });
 
     expect(res.status).toBe(200);
@@ -143,7 +143,7 @@ describe("POST /api/coach/[tense]/answer", () => {
     });
 
     const res = await POST(makeRequest({ exerciseId: 101, answer: "ho parlato" }), {
-      params: { tense: "passato_prossimo" },
+      params: Promise.resolve({ tense: "passato_prossimo" }),
     });
 
     expect(res.status).toBe(200);
@@ -249,7 +249,7 @@ describe("POST /api/coach/[tense]/answer — no-leak contract (T8)", () => {
 
       const res = await POST(
         makeRequest({ exerciseId: exercise.id, answer: "ZQMARKERALPHA999" }),
-        { params: { tense: "presente" } }
+        { params: Promise.resolve({ tense: "presente" }) }
       );
 
       expect(res.status).toBe(200);
@@ -280,7 +280,7 @@ describe("POST /api/coach/[tense]/answer — no-leak contract (T8)", () => {
 
       const res = await POST(
         makeRequest({ exerciseId: exercise.id, answer: "ZQMARKERGAMMA777" }),
-        { params: { tense: "presente" } }
+        { params: Promise.resolve({ tense: "presente" }) }
       );
 
       expect(res.status).toBe(200);
@@ -318,7 +318,7 @@ describe("POST /api/coach/[tense]/answer — no-leak contract (T8)", () => {
       vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
 
       const res = await POST(makeRequest({ exerciseId: exercise.id, answer: "xyz-nope" }), {
-        params: { tense: "presente" },
+        params: Promise.resolve({ tense: "presente" }),
       });
 
       expect(res.status).toBe(200);

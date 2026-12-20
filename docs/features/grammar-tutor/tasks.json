@@ -265,7 +265,7 @@
         "src/app/api/coach/[tense]/answer/route.ts"
       ],
       "file": "docs/features/grammar-tutor/tasks/t15-params-typing-consistency.md",
-      "status": "todo",
+      "status": "done",
       "origin": "review-2026-12-19"
     }
   ]
