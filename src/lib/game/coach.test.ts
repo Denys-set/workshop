@@ -433,6 +433,43 @@ describe("gradeCoachAnswer (T5)", () => {
     expect(result.category).toBe("other");
   });
 
+  it("still classifies the verb error via starter-category precedence when the verb AND another word are both wrong (AC-04b)", () => {
+    const { sqlite, db } = freshDb();
+    openDbs.push(sqlite);
+    const { verb } = seedUnlockedPresente(db);
+    const exercise = seedExercise(db, verb.id, {
+      order: 1,
+      type: "full_sentence",
+      prompt: "Ieri ___ italiano. (parlare, passato prossimo)",
+    });
+    db.insert(coachAcceptedVariants)
+      .values({ exerciseId: exercise.id, variant: "ieri ho parlato italiano" })
+      .run();
+    db.insert(coachWrongVariants)
+      .values({
+        exerciseId: exercise.id,
+        variant: "ieri ha parlato italiano",
+        category: "wrong_auxiliary_agreement",
+      })
+      .run();
+
+    // Verb wrong ("ha" instead of "ho") AND a different word also wrong ("francese" instead of
+    // "italiano") — this exact full sentence was never authored as a wrong-variant row, but the
+    // verb-target mistake must still be recognized and classified, not downgraded to "other".
+    const result = gradeCoachAnswer(
+      "presente",
+      exercise.id,
+      "Ieri ha parlato francese",
+      baseUser(),
+      db,
+    );
+
+    expect(result.kind).toBe("ok");
+    if (result.kind !== "ok") throw new Error("expected ok");
+    expect(result.correct).toBe(false);
+    expect(result.category).toBe("wrong_auxiliary_agreement");
+  });
+
   it("blocks grading and returns the unlocking level's id when the tense is re-locked at submit time (AC-06)", () => {
     const { sqlite, db } = freshDb();
     openDbs.push(sqlite);

@@ -21,6 +21,9 @@
 | T11 | SCR-02 session page shell | ui | Denys Kubrakov | M | T4, T10 | done | COMMIT |
 | T12 | AppHeader "Coach" nav entry | wiring | Denys Kubrakov | S | T9, T11 | done | COMMIT |
 | T13 | Seed minimal v1 content (8 tenses) | migration | Denys Kubrakov | M | T1 | done | COMMIT — manual QA pass (spec §6 NFR) still pending before ship |
+| T14 | Fix AC-04b "both wrong" classification (review follow-up) | app | Denys Kubrakov | S | — | done | COMMIT |
+| T15 | `params` typing consistency on POST answer route (review follow-up) | ports | Denys Kubrakov | XS | — | todo | — |
 
-**Total:** 13 tasks, ~1-2 sprints (solo developer, per sad.md §2 Organisational — no dated effort
-budget; this is a rough sizing, not a commitment).
+**Total:** 15 tasks, ~1-2 sprints (solo developer, per sad.md §2 Organisational — no dated effort
+budget; this is a rough sizing, not a commitment). T14/T15 added 2026-12-19 from
+`_review/review-2026-12-19.md`'s "Fix now" findings.

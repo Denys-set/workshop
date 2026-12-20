@@ -153,6 +153,35 @@ export type CoachAnswerResult =
   | { kind: "not_found" };
 
 /**
+ * The verb-target token span (T14, fixing AC-04b's "both wrong" case): the word position(s)
+ * where an authored wrong-variant diverges from the accepted form — a token-count mismatch
+ * yields no position from that row. Union across every wrong variant for the exercise so a
+ * compound tense's auxiliary+participite pair is a single two-position span. `null` means no
+ * row yielded a usable span (no accepted variant, or every wrong variant has a different word
+ * count) — callers fall back to comparing the whole string, same as before this fix.
+ */
+function verbTargetSpan(acceptedForm: string, wrongForms: string[]): number[] | null {
+  if (!acceptedForm) return null;
+  const acceptedTokens = acceptedForm.split(" ");
+  const positions = new Set<number>();
+  for (const form of wrongForms) {
+    const tokens = form.split(" ");
+    if (tokens.length !== acceptedTokens.length) continue;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i] !== acceptedTokens[i]) positions.add(i);
+    }
+  }
+  return positions.size > 0 ? [...positions].sort((a, b) => a - b) : null;
+}
+
+/** Project a normalized string onto a token span — the whole string when `span` is `null`. */
+function projectSpan(form: string, span: number[] | null): string {
+  if (span === null) return form;
+  const tokens = form.split(" ");
+  return span.map((i) => tokens[i] ?? "").join(" ");
+}
+
+/**
  * Server-side composition behind "submit an exercise answer" (AC-02..AC-06, sad.md §6): re-run
  * the same per-tense unlock walk `getCoachContent` uses (AC-06 — the gate is enforced on every
  * request, not only when the screen opens), load the exercise and reject a stale/tampered
@@ -206,19 +235,41 @@ export function gradeCoachAnswer(
   }
 
   // AC-04b: author-tagged wrong-variant rows only ever encode a mistake on the sentence's
-  // conjugated verb target (single-word exercises ARE the verb target). When the normalized
-  // answer doesn't match any wrong-variant row at all for a full-sentence exercise, the mismatch
-  // is understood to be elsewhere in the sentence — classifyMistake is the single source of
-  // truth for the "other" fallback, this call site only gates isVerbTarget into it.
-  const wrongVariants = getWrongVariants(db, exercise.id).map((v) => ({
-    variant: normalizeAnswer(v.variant),
-    category: v.category as MistakeCategory,
-  }));
-  const isVerbTarget =
-    exercise.type === "single_word" ||
-    wrongVariants.some((v) => v.variant === normalizedAnswer);
+  // conjugated verb target (single-word exercises ARE the verb target in full). For a
+  // full-sentence exercise, locate the verb-target TOKEN SPAN — the word position(s) where an
+  // authored wrong-variant row diverges from the accepted variant (two adjacent positions for a
+  // compound tense: auxiliary + participle) — and compare only that span, not the whole sentence.
+  // This still classifies via an exact author-tagged match (no fuzzy/edit-distance comparison,
+  // spec §5 AC-04), it just projects the comparison onto the verb-target position so a verb error
+  // is recognized even when an unrelated word elsewhere in the sentence is also wrong (AC-04b).
+  const wrongVariantRows = getWrongVariants(db, exercise.id);
+  const acceptedForm = acceptedVariants[0] ? normalizeAnswer(acceptedVariants[0].variant) : "";
 
-  const category = classifyMistake(normalizedAnswer, wrongVariants, { isVerbTarget });
+  let isVerbTarget: boolean;
+  let wrongVariants: { variant: string; category: MistakeCategory }[];
+  let classifyAnswer: string;
+
+  if (exercise.type === "single_word") {
+    isVerbTarget = true;
+    wrongVariants = wrongVariantRows.map((v) => ({
+      variant: normalizeAnswer(v.variant),
+      category: v.category as MistakeCategory,
+    }));
+    classifyAnswer = normalizedAnswer;
+  } else {
+    const span = verbTargetSpan(
+      acceptedForm,
+      wrongVariantRows.map((v) => normalizeAnswer(v.variant))
+    );
+    wrongVariants = wrongVariantRows.map((v) => ({
+      variant: projectSpan(normalizeAnswer(v.variant), span),
+      category: v.category as MistakeCategory,
+    }));
+    classifyAnswer = projectSpan(normalizedAnswer, span);
+    isVerbTarget = classifyAnswer !== projectSpan(acceptedForm, span);
+  }
+
+  const category = classifyMistake(classifyAnswer, wrongVariants, { isVerbTarget });
 
   const revealedAnswer = acceptedVariants[0]?.variant ?? null;
 
